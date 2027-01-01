@@ -1,0 +1,78 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Xid;
+
+/** Immutable 12-byte XID. This file supplies signatures for editors and static analysis. */
+final class Id implements \Stringable, \JsonSerializable
+{
+    private function __construct() {}
+
+    /** Use the current Unix second when omitted, otherwise use the low 32 bits. */
+    public static function generate(?int $unixSeconds = null): Id {}
+
+    /**
+     * Generate the 20-character encoding directly, sharing the counter with generate().
+     * @return non-empty-string
+     */
+    public static function generateString(?int $unixSeconds = null): string {}
+
+    /** @throws \ValueError If the text is not a canonical lowercase base32hex XID. */
+    public static function fromString(string $text): Id {}
+
+    /**
+     * Map SQL NULL to the all-zero ID.
+     * @throws \ValueError If a non-null value is not a canonical XID.
+     */
+    public static function fromNullableString(?string $text): Id {}
+
+    /**
+     * Decode a JSON string or JSON null.
+     * @throws \JsonException If the input is invalid JSON.
+     * @throws \ValueError If the decoded value is neither an XID string nor null.
+     */
+    public static function fromJson(string $json): Id {}
+
+    /** @throws \ValueError Unless the binary input is exactly 12 bytes. */
+    public static function fromBytes(string $bytes): Id {}
+
+    /** The all-zero ID. */
+    public static function nil(): Id {}
+
+    /** @return non-empty-string The raw 12 bytes, including any NULs. */
+    public function bytes(): string {}
+
+    /** @return non-empty-string The 20-character canonical encoding. */
+    public function __toString(): string {}
+
+    /** @return non-empty-string|null The canonical text, or null for the all-zero ID. */
+    public function toNullableString(): ?string {}
+
+    /** @return non-empty-string|null The same value as toNullableString(). */
+    public function jsonSerialize(): ?string {}
+
+    /** @return int<0, 4294967295> Unix seconds. */
+    public function timestamp(): int {}
+
+    /** The timestamp in UTC, with second precision. */
+    public function toDateTime(): \DateTimeImmutable {}
+
+    /** @return non-empty-string The three raw machine identifier bytes. */
+    public function machine(): string {}
+
+    /** @return int<0, 65535> The effective PID encoded in the ID. */
+    public function pid(): int {}
+
+    /** @return int<0, 16777215> The 24-bit counter. */
+    public function counter(): int {}
+
+    /** Whether all 12 bytes are zero. */
+    public function isNil(): bool {}
+
+    /** Alias of isNil(). */
+    public function isZero(): bool {}
+
+    /** @return -1|0|1 Lexicographic ordering of the raw bytes. */
+    public function compare(Id $other): int {}
+}
