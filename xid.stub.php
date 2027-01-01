@@ -37,6 +37,18 @@ final class Id implements \Stringable, \JsonSerializable
     /** @throws \ValueError Unless the binary input is exactly 12 bytes. */
     public static function fromBytes(string $bytes): Id {}
 
+    /**
+     * @return non-empty-string The 20-character canonical encoding.
+     * @throws \ValueError Unless the binary input is exactly 12 bytes.
+     */
+    public static function bytesToString(string $bytes): string {}
+
+    /**
+     * @return non-empty-string The raw 12 bytes, including any NULs.
+     * @throws \ValueError If the text is not a canonical lowercase base32hex XID.
+     */
+    public static function stringToBytes(string $text): string {}
+
     /** The all-zero ID. */
     public static function nil(): Id {}
 
