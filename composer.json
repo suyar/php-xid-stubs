@@ -1,0 +1,18 @@
+{
+    "name": "suyar/php-xid-stubs",
+    "description": "IDE and static analysis declarations for the native PHP XID extension",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["xid", "stubs", "phpstorm", "intelephense", "phpstan"],
+    "require": {
+        "php": "^8.2"
+    },
+    "suggest": {
+        "ext-xid": "Install suyar/php-xid with PIE to run Xid\\Id code."
+    },
+    "extra": {
+        "phpstan": {
+            "includes": ["extension.neon"]
+        }
+    }
+}

@@ -4,25 +4,40 @@ declare(strict_types=1);
 
 namespace Xid;
 
-/** Immutable 12-byte XID. This file supplies signatures for editors and static analysis. */
+/** Immutable 12-byte ID provided by ext-xid. Use a factory to create an ID. */
 final class Id implements \Stringable, \JsonSerializable
 {
     private function __construct() {}
 
-    /** Use the current Unix second when omitted, otherwise use the low 32 bits. */
+    /**
+     * Generate an ID using the shared process counter.
+     *
+     * @param int|null $unixSeconds Current Unix second for null, otherwise the low 32 bits.
+     * @throws \ValueError If the machine ID or container mode setting is invalid.
+     * @throws \Error If container mode cannot read the hostname.
+     * @throws \Random\RandomException If generator initialization cannot obtain random bytes.
+     */
     public static function generate(?int $unixSeconds = null): Id {}
 
     /**
      * Generate the 20-character encoding directly, sharing the counter with generate().
+     *
+     * @param int|null $unixSeconds Current Unix second for null, otherwise the low 32 bits.
      * @return non-empty-string
+     * @throws \ValueError If the machine ID or container mode setting is invalid.
+     * @throws \Error If container mode cannot read the hostname.
+     * @throws \Random\RandomException If generator initialization cannot obtain random bytes.
      */
     public static function generateString(?int $unixSeconds = null): string {}
 
-    /** @throws \ValueError If the text is not a canonical lowercase base32hex XID. */
+    /**
+     * Parse a 20-character ID encoded with the lowercase base32hex alphabet.
+     * @throws \ValueError If the text is not canonical.
+     */
     public static function fromString(string $text): Id {}
 
     /**
-     * Map SQL NULL to the all-zero ID.
+     * Map null to the all-zero ID.
      * @throws \ValueError If a non-null value is not a canonical XID.
      */
     public static function fromNullableString(?string $text): Id {}
@@ -34,7 +49,10 @@ final class Id implements \Stringable, \JsonSerializable
      */
     public static function fromJson(string $json): Id {}
 
-    /** @throws \ValueError Unless the binary input is exactly 12 bytes. */
+    /**
+     * Parse one binary ID, including embedded NUL bytes.
+     * @throws \ValueError Unless the binary input is exactly 12 bytes.
+     */
     public static function fromBytes(string $bytes): Id {}
 
     /**
