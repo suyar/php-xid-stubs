@@ -1,0 +1,75 @@
+name: Publish PHP XID stubs
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stubs-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.repository == 'suyar/php-xid-stubs'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate package and PHP declarations
+        run: |
+          composer validate --strict
+          php -n -l xid.stub.php
+      - name: Match the published extension tag and its stubs directory
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git fetch --no-tags --depth=1 https://github.com/suyar/php-xid.git "refs/tags/$GITHUB_REF_NAME"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$(git rev-parse FETCH_HEAD:stubs)"
+          gh api "repos/suyar/php-xid/releases/tags/$GITHUB_REF_NAME" |
+            jq -e --arg tag "$GITHUB_REF_NAME" '.tag_name == $tag and (.draft or .prerelease | not)'
+
+  publish:
+    needs: validate
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Publish the standalone declaration and check its digest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          version=${tag#v}
+          if ! gh release view "$tag" >/dev/null; then
+            cat > "$RUNNER_TEMP/notes.md" <<EOF
+          IDE declarations for [ext-xid $tag](https://github.com/suyar/php-xid/releases/tag/$tag).
+          Install as a development dependency after Packagist indexes this version.
+
+          ~~~sh
+          composer require --dev suyar/php-xid-stubs:$version
+          ~~~
+
+          适用于原生扩展 $tag。Packagist 同步后可运行上方命令安装开发依赖。运行应用仍需加载原生扩展。
+
+          [VS Code, PhpStorm and PHPStan](https://github.com/suyar/php-xid-stubs/blob/$tag/README.md) · [中文配置](https://github.com/suyar/php-xid-stubs/blob/$tag/README.zh-CN.md)
+          EOF
+            gh release create "$tag" --verify-tag --title "PHP XID stubs $tag" \
+              --notes-file "$RUNNER_TEMP/notes.md" xid.stub.php
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" |
+            jq -e --arg hash "sha256:$(sha256sum xid.stub.php | cut -d' ' -f1)" \
+              '(.draft or .prerelease | not) and any(.assets[]; .name == "xid.stub.php" and .digest == $hash)'

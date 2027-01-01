@@ -6,19 +6,21 @@ Get completion, signature help, hover documentation and navigation for `Xid\Id` 
 
 ## Install
 
-In your application directory, select the version matching `php --ri xid`.
+In your application directory, install the [Composer development package](https://packagist.org/packages/suyar/php-xid-stubs).
 
 ```sh
-composer require --dev suyar/php-xid-stubs:0.4.2
+composer require --dev suyar/php-xid-stubs
 ```
 
-To run the application, install the extension separately with `pie install suyar/php-xid:0.4.2`. This package has no autoloader and does not satisfy an `ext-xid` requirement. Never include `xid.stub.php` at runtime. Use `composer install --no-dev` for production.
+Each stable extension release has a matching stubs release. To pin the declarations to the extension installed on your application server, check `php --ri xid` there. Replace `X.Y.Z` in `composer require --dev suyar/php-xid-stubs:X.Y.Z` with that version.
+
+To run the application, install the extension separately with `pie install suyar/php-xid`. This package has no autoloader and does not satisfy an `ext-xid` requirement. Never include `xid.stub.php` at runtime. Use `composer install --no-dev` for production.
 
 ## Editors
 
 - **VS Code**. Install [PHP Intelephense](https://marketplace.visualstudio.com/items?itemName=bmewburn.vscode-intelephense-client) and open the folder containing your application's `composer.json`. If you exclude `vendor` from indexing, allow `vendor/suyar/php-xid-stubs` or add its absolute path to `intelephense.environment.includePaths`.
 - **PhpStorm**. Open the Composer project and let it finish indexing. Check **Settings → PHP → Composer → Add packages as libraries**. If necessary, add the package directory to **PHP → Include Path**.
-- **Other PHP editors**. Index `vendor/suyar/php-xid-stubs/xid.stub.php` as a PHP source file. Without Composer, put [one copy of the stub](https://raw.githubusercontent.com/suyar/php-xid-stubs/v0.4.2/xid.stub.php) in a folder indexed by the editor and excluded from runtime autoloading. Use only one copy per project.
+- **Other PHP editors**. Index `vendor/suyar/php-xid-stubs/xid.stub.php` as a PHP source file. Without Composer, choose the [release matching your extension](https://github.com/suyar/php-xid-stubs/releases), download `xid.stub.php` from its assets and put it in a folder indexed by the editor and excluded from runtime autoloading. Use only one copy per project.
 
 Type `$id->` inside the loop for instance methods. Jump to the definition of `bytesToIds` to check the indexed file.
 
