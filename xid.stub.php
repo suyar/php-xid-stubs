@@ -49,6 +49,21 @@ final class Id implements \Stringable, \JsonSerializable
      */
     public static function stringToBytes(string $text): string {}
 
+    /**
+     * Encode a packed sequence of 12-byte IDs in input order.
+     * @return list<non-empty-string>
+     * @throws \ValueError If the bytes cannot be split into a list of whole IDs.
+     */
+    public static function bytesToStrings(string $bytes): array {}
+
+    /**
+     * Pack a list of canonical text IDs into consecutive 12-byte records.
+     * @param list<string> $texts
+     * @throws \ValueError If the array is not a list or an ID is invalid.
+     * @throws \TypeError If an element is not a string.
+     */
+    public static function stringsToBytes(array $texts): string {}
+
     /** The all-zero ID. */
     public static function nil(): Id {}
 
